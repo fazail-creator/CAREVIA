@@ -43,6 +43,12 @@ export const api = {
 
   listPersonas: () => request<Persona[]>("/api/personas"),
 
+  login: (phone: string, pin: string) =>
+    request<{ user: Persona; status: string }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ phone, pin }),
+    }),
+
   sendOtp: (phone: string) =>
     request<{ phone: string; channel: string; demo_otp: string; message: string }>(
       `/api/auth/send-otp?phone=${encodeURIComponent(phone)}`,

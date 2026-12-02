@@ -29,6 +29,7 @@ export interface Persona {
   full_name: string;
   phone: string;
   role: "entrepreneur" | "lender" | "dacf_officer" | "admin";
+  is_active?: boolean;
   district: string;
   gender: string;
   ghana_card: string | null;

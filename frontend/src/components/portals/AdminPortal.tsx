@@ -41,6 +41,7 @@ interface AdminPortalProps {
   adminUser: Persona;
   activeSection: AdminSection;
   onNavigateSection?: (section: AdminSection) => void;
+  onPersonasChanged?: () => Promise<unknown>;
 }
 
 const PERSON_COLORS = ["#047857", "#D9820B", "#2563EB", "#7C3AED", "#DB2777", "#0891B2"];
@@ -204,7 +205,7 @@ function TrajectoryLineChart({
   );
 }
 
-export function AdminPortal({ adminUser, activeSection, onNavigateSection }: AdminPortalProps) {
+export function AdminPortal({ adminUser, activeSection, onNavigateSection, onPersonasChanged }: AdminPortalProps) {
   const { announce } = useAccessibility();
   const [data, setData] = useState<AdminOverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -215,6 +216,9 @@ export function AdminPortal({ adminUser, activeSection, onNavigateSection }: Adm
     try {
       const res = await api.getAdminOverview(adminUser.id);
       setData(res);
+      if (onPersonasChanged) {
+        void onPersonasChanged();
+      }
     } catch (err) {
       announce(
         "Admin Load Error",
@@ -224,7 +228,7 @@ export function AdminPortal({ adminUser, activeSection, onNavigateSection }: Adm
     } finally {
       setLoading(false);
     }
-  }, [adminUser.id, announce]);
+  }, [adminUser.id, announce, onPersonasChanged]);
 
   useEffect(() => {
     void loadData();

@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
 import random
@@ -45,6 +45,7 @@ from .schemas import (
     LoanApplyRequest,
     LoanDecisionRequest,
     LoanRepayRequest,
+    LoginRequest,
     PartnerCreateRequest,
     PartnerUpdateRequest,
     RegisterRequest,
@@ -128,6 +129,19 @@ def add_audit(
     )
     db.add(entry)
     return entry
+
+
+def require_active_user(db: Session, user_id: int) -> User:
+    """Ensures user exists and has not been suspended by Super Admin."""
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not user.is_active:
+        raise HTTPException(
+            status_code=403,
+            detail="This Carevia account is currently suspended. Contact Fair-Access Support for assistance.",
+        )
+    return user
 
 
 def require_super_admin(
@@ -250,6 +264,7 @@ def calculate_loan_terms(
         "insurance_premium": insurance_premium,
         "total_repayable": total_repayable,
         "num_instalments": num_instalments,
+        "instalments_count": num_instalments,
         "instalment_amount": instalment_amount,
         "instalment_label": instalment_label,
         "monthly_equivalent": monthly_equivalent,
@@ -257,6 +272,7 @@ def calculate_loan_terms(
         "max_recommended_loan": max_recommended_loan,
         "affordability_status": affordability_status,
         "affordability_message": affordability_message,
+        "affordability_note": affordability_message,
         "spoken_summary": (
             f"Loan of {amount:,.0f} Ghana Cedis over {tenor_months} months. "
             f"Interest is {interest_amount:,.0f} Ghana Cedis, fee is {processing_fee:,.0f} Ghana Cedis"
@@ -313,6 +329,39 @@ def health_check():
 def list_demo_personas(db: Session = Depends(get_db)):
     users = db.query(User).order_by(User.id.asc()).all()
     return [serialize_user_private(u) for u in users]
+
+
+@app.post("/api/auth/login")
+def login_user(payload: LoginRequest, db: Session = Depends(get_db)):
+    """Server-side PIN & account-status verification for all roles."""
+    cleaned_phone = payload.phone.strip().replace(" ", "")
+    user = db.query(User).filter(User.phone == cleaned_phone).first()
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="No Carevia account matches that phone number. Select a demo account or create one.",
+        )
+    if not user.is_active:
+        raise HTTPException(
+            status_code=403,
+            detail="This Carevia account is currently suspended. Contact Carevia Fair-Access Governance.",
+        )
+    if hash_pin(payload.pin.strip()) != user.pin_hash:
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect Carevia PIN. Default demo PIN is 1234.",
+        )
+    add_audit(
+        db,
+        user.full_name,
+        user.role,
+        "USER_LOGIN",
+        f"Authenticated session opened for {user.full_name} ({user.role}).",
+        target_user_id=user.id,
+        affected_record=f"User#{user.id}",
+    )
+    db.commit()
+    return {"user": serialize_user_private(user), "status": "authenticated"}
 
 
 @app.post("/api/auth/send-otp")
@@ -689,9 +738,9 @@ def simulate_momo_customer_inflow(payload: SimulateMoMoInflowRequest, db: Sessio
     Automatically records the verified transaction, updates wallet balance, sends SMS receipt,
     and recalculates the Trust Score immediately!
     """
-    user = db.query(User).filter(User.id == payload.user_id).first()
-    if not user or not user.wallet:
-        raise HTTPException(status_code=404, detail="User or linked wallet not found")
+    user = require_active_user(db, payload.user_id)
+    if not user.wallet:
+        raise HTTPException(status_code=404, detail="Linked mobile wallet not found")
     if not user.wallet.auto_record_consent:
         raise HTTPException(status_code=403, detail="MoMo auto-record consent is currently paused in Privacy settings.")
 
@@ -751,8 +800,9 @@ def simulate_momo_customer_inflow(payload: SimulateMoMoInflowRequest, db: Sessio
 
 @app.post("/api/savings/goals")
 def create_savings_goal(payload: CreateGoalRequest, db: Session = Depends(get_db)):
+    user = require_active_user(db, payload.user_id)
     goal = SavingsGoal(
-        user_id=payload.user_id,
+        user_id=user.id,
         name=payload.name,
         target_amount=payload.target_amount,
         target_date=payload.target_date,
@@ -768,10 +818,10 @@ def create_savings_goal(payload: CreateGoalRequest, db: Session = Depends(get_db
 
 @app.post("/api/savings/deposit")
 def deposit_to_goal(payload: SavingsDepositRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == payload.user_id).first()
+    user = require_active_user(db, payload.user_id)
     goal = db.query(SavingsGoal).filter(SavingsGoal.id == payload.goal_id, SavingsGoal.user_id == payload.user_id).first()
-    if not user or not goal or not user.wallet:
-        raise HTTPException(status_code=404, detail="User, wallet, or goal not found")
+    if not goal or not user.wallet:
+        raise HTTPException(status_code=404, detail="Wallet or savings goal not found")
     if hash_pin(payload.pin) != user.pin_hash:
         raise HTTPException(status_code=401, detail="Incorrect Carevia PIN. Transaction not authorized.")
     if user.wallet.simulated_balance < payload.amount:
@@ -827,10 +877,10 @@ def deposit_to_goal(payload: SavingsDepositRequest, db: Session = Depends(get_db
 
 @app.post("/api/savings/withdraw")
 def withdraw_from_goal(payload: SavingsWithdrawRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == payload.user_id).first()
+    user = require_active_user(db, payload.user_id)
     goal = db.query(SavingsGoal).filter(SavingsGoal.id == payload.goal_id, SavingsGoal.user_id == payload.user_id).first()
-    if not user or not goal or not user.wallet:
-        raise HTTPException(status_code=404, detail="User, wallet, or goal not found")
+    if not goal or not user.wallet:
+        raise HTTPException(status_code=404, detail="Wallet or savings goal not found")
     if hash_pin(payload.pin) != user.pin_hash:
         raise HTTPException(status_code=401, detail="Incorrect Carevia PIN.")
     if goal.is_locked and not payload.emergency_override:
@@ -872,10 +922,10 @@ def withdraw_from_goal(payload: SavingsWithdrawRequest, db: Session = Depends(ge
 
 @app.post("/api/susu/contribute")
 def contribute_to_susu(payload: SusuContributeRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == payload.user_id).first()
+    user = require_active_user(db, payload.user_id)
     group = db.query(SusuGroup).filter(SusuGroup.id == payload.group_id).first()
-    if not user or not group or not user.wallet:
-        raise HTTPException(status_code=404, detail="User, wallet, or Susu group not found")
+    if not group or not user.wallet:
+        raise HTTPException(status_code=404, detail="Wallet or Susu group not found")
     if hash_pin(payload.pin) != user.pin_hash:
         raise HTTPException(status_code=401, detail="Incorrect Carevia PIN.")
     if user.wallet.simulated_balance < payload.amount:
@@ -931,9 +981,7 @@ def contribute_to_susu(payload: SusuContributeRequest, db: Session = Depends(get
 
 @app.post("/api/bookkeeping")
 def create_bookkeeping_entry(payload: BookkeepingCreateRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == payload.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = require_active_user(db, payload.user_id)
 
     entry = BookkeepingEntry(
         user_id=user.id,
@@ -977,12 +1025,13 @@ def preview_loan_cost(
     user_id: int,
     amount: float = Query(..., gt=0),
     tenor_months: int = Query(6, ge=1, le=24),
-    repayment_pattern: str = Query("monthly"),
+    repayment_pattern: str = Query("monthly", pattern="^(weekly|monthly|seasonal)$"),
     include_micro_insurance: bool = Query(True),
     db: Session = Depends(get_db),
 ):
+    require_active_user(db, user_id)
     score = compute_fair_trust_score(db, user_id)
-    return calculate_loan_terms(
+    terms = calculate_loan_terms(
         amount=amount,
         tenor_months=tenor_months,
         repayment_pattern=repayment_pattern,
@@ -990,24 +1039,34 @@ def preview_loan_cost(
         safe_monthly_instalment=score["safe_monthly_instalment"],
         max_recommended_loan=score["max_recommended_loan"],
     )
+    terms["score"] = score["score"]
+    terms["score_band"] = score["band"]
+    return terms
+
+
+ALLOWED_AUDIO_EXTENSIONS = {".webm", ".ogg", ".mp3", ".wav", ".m4a", ".mp4"}
+MAX_VOICE_NOTE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
 @app.post("/api/uploads/voice-note")
 async def upload_voice_note(file: UploadFile = File(...)):
-    """CR-02: Saves entrepreneur's recorded business pitch voice note."""
-    ext = Path(file.filename or "pitch.webm").suffix or ".webm"
+    """CR-02: Saves entrepreneur's recorded business pitch voice note (strict audio allowlist + 5 MB cap)."""
+    raw_ext = Path(file.filename or "pitch.webm").suffix.lower()
+    ext = raw_ext if raw_ext in ALLOWED_AUDIO_EXTENSIONS else ".webm"
+    content = await file.read()
+    if len(content) > MAX_VOICE_NOTE_BYTES:
+        raise HTTPException(status_code=413, detail="Voice note exceeds maximum size of 5 MB.")
+    if len(content) == 0:
+        raise HTTPException(status_code=400, detail="Uploaded voice note is empty.")
     safe_name = f"voice_{uuid.uuid4().hex[:10]}{ext}"
     dest = UPLOAD_DIR / safe_name
-    content = await file.read()
     dest.write_bytes(content)
     return {"voice_note_path": f"/uploads/{safe_name}", "size_bytes": len(content)}
 
 
 @app.post("/api/loans/apply")
 def apply_for_loan(payload: LoanApplyRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == payload.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = require_active_user(db, payload.user_id)
     if hash_pin(payload.pin) != user.pin_hash:
         raise HTTPException(status_code=401, detail="Incorrect Carevia PIN. Please confirm with your own PIN.")
     if not user.consent_share_with_lenders:
@@ -1097,11 +1156,22 @@ def repay_loan(loan_id: int, payload: LoanRepayRequest, db: Session = Depends(ge
     loan = db.query(LoanApplication).filter(LoanApplication.id == loan_id).first()
     if not loan:
         raise HTTPException(status_code=404, detail="Loan not found")
-    user = db.query(User).filter(User.id == loan.user_id).first()
-    if not user or not user.wallet:
+    if loan.status != "approved":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Only active approved loans can be repaid (current status: {loan.status}).",
+        )
+    user = require_active_user(db, loan.user_id)
+    if not user.wallet:
         raise HTTPException(status_code=404, detail="User wallet not found")
     if hash_pin(payload.pin) != user.pin_hash:
         raise HTTPException(status_code=401, detail="Incorrect Carevia PIN.")
+    remaining = round(max(0.0, loan.total_repayable - loan.amount_repaid), 2)
+    if payload.amount > remaining + 0.01:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Repayment amount exceeds remaining loan balance of GHS {remaining:,.2f}.",
+        )
     if user.wallet.simulated_balance < payload.amount:
         raise HTTPException(status_code=400, detail="Insufficient linked MoMo wallet balance.")
 
@@ -1142,9 +1212,9 @@ def repay_loan(loan_id: int, payload: LoanRepayRequest, db: Session = Depends(ge
 
 @app.post("/api/insurance/enroll")
 def enroll_micro_insurance(payload: InsuranceEnrollRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == payload.user_id).first()
-    if not user or not user.wallet:
-        raise HTTPException(status_code=404, detail="User or wallet not found")
+    user = require_active_user(db, payload.user_id)
+    if not user.wallet:
+        raise HTTPException(status_code=404, detail="Linked mobile wallet not found")
     if hash_pin(payload.pin) != user.pin_hash:
         raise HTTPException(status_code=401, detail="Incorrect Carevia PIN.")
     if user.wallet.simulated_balance < payload.monthly_premium:
@@ -1254,6 +1324,11 @@ def decide_loan_application(loan_id: int, payload: LoanDecisionRequest, db: Sess
     loan = db.query(LoanApplication).filter(LoanApplication.id == loan_id).first()
     if not loan:
         raise HTTPException(status_code=404, detail="Loan application not found")
+    if loan.status != "pending":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Loan #{loan.id} has already been decided (status: {loan.status}). Duplicate disbursement blocked.",
+        )
     user = db.query(User).filter(User.id == loan.user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Applicant not found")
@@ -1422,31 +1497,39 @@ def log_complaint(payload: ComplaintCreateRequest, db: Session = Depends(get_db)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     ref = f"CRV-CMP-{random.randint(1000, 9999)}"
+    priority = "high" if payload.category in ("assistant_misuse", "loan_appeal") else "medium"
+    sla_hours = 24 if priority == "high" else 48
     c = Complaint(
         reference_number=ref,
         user_id=user.id,
         category=payload.category,
+        channel=payload.channel,
+        priority=priority,
+        assigned_officer="Fair-Access Support Desk",
         message=payload.message,
         status="open",
+        deadline_at=datetime.now(timezone.utc) + timedelta(hours=sla_hours),
     )
     db.add(c)
     add_notification(
         db,
         user.id,
         "Complaint / Appeal Logged",
-        f"Carevia SMS: Reference {ref} received ({payload.category}). Our fair-access team will respond within 48 hours.",
+        f"Carevia SMS: Reference {ref} received ({payload.category}). Our fair-access team will respond within {sla_hours} hours.",
         channel=user.notification_channel,
     )
     add_audit(
         db,
         user.full_name,
-        "entrepreneur",
+        user.role,
         "COMPLAINT_LOGGED",
-        f"Logged {payload.category} ({ref}): {payload.message}",
+        f"Logged {payload.category} ({ref}, {priority} priority) via {payload.channel}: {payload.message}",
         target_user_id=user.id,
+        affected_record=ref,
+        new_value="open",
     )
     db.commit()
-    return {"reference_number": ref, "status": c.status}
+    return {"reference_number": ref, "status": c.status, "priority": priority, "sla_hours": sla_hours}
 
 
 @app.get("/api/fairness/metrics")
@@ -2091,11 +2174,14 @@ def admin_update_complaint(
 @app.post("/api/demo/reset")
 def reset_demo_data():
     """Resets database back to clean seeded state before pitching on stage."""
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_database(db)
-    finally:
-        db.close()
+    global _db_initialized
+    with _db_init_lock:
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
+        try:
+            seed_database(db)
+        finally:
+            db.close()
+        _db_initialized = True
     return {"status": "reset_complete", "message": "Demo data restored to clean seeded state."}

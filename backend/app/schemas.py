@@ -2,6 +2,11 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 
+class LoginRequest(BaseModel):
+    phone: str = Field(..., min_length=9, max_length=20)
+    pin: str = Field(..., min_length=4, max_length=6)
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2)
     phone: str = Field(..., min_length=9, max_length=20)
@@ -147,6 +152,7 @@ class ComplaintCreateRequest(BaseModel):
     user_id: int
     category: str = Field(..., pattern="^(loan_appeal|accessibility|transaction|assistant_misuse)$")
     message: str = Field(..., min_length=5)
+    channel: str = Field("in_app", pattern="^(in_app|sms|whatsapp|callback)$")
 
 
 class AdminKycUpdateRequest(BaseModel):

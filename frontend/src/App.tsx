@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
   BookOpen,
@@ -67,7 +67,7 @@ const ADMIN_NAV_ITEMS: {
 ];
 
 function getInitials(name: string): string {
-  const parts = name.replace(/^(Mrs\.|Mr\.|Ms\.)\s*/i, "").trim().split(/\s+/);
+  const parts = name.replace(/^(Dr\.|Mrs\.|Mr\.|Ms\.)\s*/i, "").trim().split(/\s+/);
   return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase();
 }
 
@@ -101,6 +101,25 @@ function CareviaShell() {
   const [showA11yDrawer, setShowA11yDrawer] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showAccountMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowAccountMenu(false);
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setShowAccountMenu(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("mousedown", onMouseDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onMouseDown);
+    };
+  }, [showAccountMenu]);
 
   const { isInstalled, promptInstall } = usePwaInstall();
 
@@ -148,6 +167,14 @@ function CareviaShell() {
 
   const signInAs = useCallback(
     async (persona: Persona) => {
+      if (persona.is_active === false) {
+        announce(
+          "Account Suspended",
+          `${persona.full_name}'s account is currently suspended by Super Admin.`,
+          "warning"
+        );
+        return;
+      }
       setActivePersona(persona);
       setIsAuthenticated(true);
       setShowAccountMenu(false);
@@ -538,7 +565,7 @@ function CareviaShell() {
                 </button>
 
                 {/* Clean Account Switcher Popover */}
-                <div className="account-popover-wrap">
+                <div className="account-popover-wrap" ref={accountMenuRef}>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -707,6 +734,7 @@ function CareviaShell() {
                     adminUser={activePersona}
                     activeSection={adminSection}
                     onNavigateSection={setAdminSection}
+                    onPersonasChanged={loadPersonas}
                   />
                 </>
               ) : activePersona.role === "lender" ? (

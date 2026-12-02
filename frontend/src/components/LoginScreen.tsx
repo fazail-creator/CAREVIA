@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import type { TranslationKey } from "../i18n/translations";
+import { api } from "../lib/api";
 import { PublicGslVideoModal } from "./PublicGslVideoModal";
 import type { Persona } from "../types/carevia";
 
@@ -78,7 +79,7 @@ const HERO_SLIDES: HeroSlide[] = [
 const SLIDE_INTERVAL_MS = 6500;
 
 function getInitials(name: string): string {
-  const parts = name.replace(/^(Mrs\.|Mr\.|Ms\.)\s*/i, "").trim().split(/\s+/);
+  const parts = name.replace(/^(Dr\.|Mrs\.|Mr\.|Ms\.)\s*/i, "").trim().split(/\s+/);
   return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase();
 }
 
@@ -106,6 +107,7 @@ export function LoginScreen({
   const [phone, setPhone] = useState("0244100001");
   const [pin, setPin] = useState("1234");
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [slideIdx, setSlideIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -127,26 +129,34 @@ export function LoginScreen({
 
   const activeSlide = HERO_SLIDES[slideIdx];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     const cleaned = phone.trim().replace(/\s+/g, "");
-    const match = personas.find((p) => p.phone === cleaned);
-    if (!match) {
-      setFormError("No Carevia account matches that phone number. Select a demo account below or create one.");
-      return;
-    }
-    if (pin.trim().length < 4) {
+    const cleanedPin = pin.trim();
+    if (cleanedPin.length < 4) {
       setFormError("Enter your 4-digit Carevia PIN (default demo PIN is 1234).");
       return;
     }
-    onLogin(match);
+    setSubmitting(true);
+    try {
+      const res = await api.login(cleaned, cleanedPin);
+      onLogin(res.user);
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Could not sign in. Check your phone number and 4-digit PIN."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="auth-split">
       {/* Left Column: Sign-In */}
-      <section className="auth-left" aria-label={t("loginHeading")}>
+      <main id="main-content" className="auth-left" aria-label={t("loginHeading")}>
         <div className="auth-top-bar">
           <div className="brand-wordmark">
             <div className="brand-square" aria-hidden="true">
@@ -273,10 +283,10 @@ export function LoginScreen({
             <button
               type="submit"
               className="btn btn-primary btn-block"
-              disabled={loading || personas.length === 0}
+              disabled={loading || submitting || personas.length === 0}
               style={{ marginTop: 6 }}
             >
-              <span>{loading ? t("loginConnecting") : t("loginSignInBtn")}</span>
+              <span>{loading || submitting ? t("loginConnecting") : t("loginSignInBtn")}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
@@ -303,25 +313,38 @@ export function LoginScreen({
 
           <div className="auth-divider">{t("loginQuickDemo")}</div>
           <div className="demo-accounts-grid" aria-label={t("loginQuickDemo")}>
-            {personas.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="demo-account-row"
-                onClick={() => onLogin(p)}
-              >
-                <div className="demo-account-left">
-                  <span className="avatar-circle" aria-hidden="true">
-                    {getInitials(p.full_name)}
-                  </span>
-                  <div style={{ minWidth: 0 }}>
-                    <span className="demo-account-name">{p.full_name}</span>
-                    <span className="demo-account-role">{getRoleSummary(p)}</span>
+            {personas.map((p) => {
+              const suspended = p.is_active === false;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="demo-account-row"
+                  disabled={suspended}
+                  style={suspended ? { opacity: 0.55, cursor: "not-allowed" } : undefined}
+                  onClick={() => {
+                    if (suspended) {
+                      setFormError(`${p.full_name}'s account is currently suspended by Super Admin.`);
+                      return;
+                    }
+                    onLogin(p);
+                  }}
+                >
+                  <div className="demo-account-left">
+                    <span className="avatar-circle" aria-hidden="true">
+                      {getInitials(p.full_name)}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <span className="demo-account-name">
+                        {p.full_name} {suspended ? "(Suspended)" : ""}
+                      </span>
+                      <span className="demo-account-role">{getRoleSummary(p)}</span>
+                    </div>
                   </div>
-                </div>
-                <ChevronRight size={16} style={{ color: "var(--ink-400)", flexShrink: 0 }} aria-hidden="true" />
-              </button>
-            ))}
+                  <ChevronRight size={16} style={{ color: "var(--ink-400)", flexShrink: 0 }} aria-hidden="true" />
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -329,7 +352,7 @@ export function LoginScreen({
           <span>{t("loginFooterLeft")}</span>
           <span>{t("loginFooterRight")}</span>
         </footer>
-      </section>
+      </main>
 
       {/* Right Column: Editorial Real-Life Documentary Slideshow */}
       <aside
