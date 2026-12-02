@@ -13,9 +13,9 @@ export const TRANSLATIONS = {
   en: {
     // Brand & Global
     brandName: "Carevia",
-    brandCaption: "Financial Passport · Ghana",
-    brandTagline: "Verified Financial Passport · Northern Ghana",
-    fairnessPill: "0% Disability Bias · Fair Access",
+    brandCaption: "Financial Passport, Ghana",
+    brandTagline: "Verified Financial Passport, Northern Ghana",
+    fairnessPill: "0% Disability Bias, Fair Access",
     voiceBtn: "Voice",
     voiceOn: "Voice On",
     voiceOff: "Voice Off",
@@ -65,9 +65,9 @@ export const TRANSLATIONS = {
 
     // Public Login Screen
     loginHeading: "Sign in to your account",
-    loginSub: "Access your verified savings, MoMo track record, fair credit, and micro-insurance.",
+    loginSub: "Access your verified savings, MoMo track record, fair credit, and insurance cover.",
     loginGslTitle: "Watch in Ghanaian Sign Language (GSL)",
-    loginGslSub: "Explains sign-in, SMS OTP, trust score and privacy (English & Dagbani captions)",
+    loginGslSub: "Explains sign in, SMS OTP, trust score, and privacy (English & Dagbani captions)",
     loginPhoneLabel: "Phone Number",
     loginPinLabel: "Carevia PIN (Not your MoMo PIN)",
     loginSignInBtn: "Sign in",
@@ -75,7 +75,7 @@ export const TRANSLATIONS = {
     loginNewToCarevia: "New to Carevia?",
     loginCreateAccount: "Create accessible account",
     loginQuickDemo: "Quick Account Access",
-    loginFooterLeft: "SMS-only verification, no voice-call barriers",
+    loginFooterLeft: "SMS verification only, no voice call barriers",
     loginFooterRight: "Ghana Data Protection Aligned",
     loginRightBadge: "Northern Ghana, Inclusive Finance",
     loginGslVideoBtn: "GSL Video Guide",
@@ -85,15 +85,15 @@ export const TRANSLATIONS = {
     slide1Eyebrow: "Verified Financial Passport, Mobility Inclusion",
     slide1Headline: "Build a trusted financial track record for fair savings, credit, and protection.",
     slide1Copy:
-      "Carevia turns consented Mobile Money inflows, Digital Susu records, and daily sales into a clear bank-ready passport, with no branch barriers and 0% disability bias.",
-    slide2Eyebrow: "Audio-First & TalkBack Ready, Vision Inclusion",
+      "Carevia turns consented Mobile Money inflows, Digital Susu records, and daily sales into a clear passport for partner banks, with no branch barriers and 0% disability bias.",
+    slide2Eyebrow: "Audio Ready and TalkBack Friendly, Vision Inclusion",
     slide2Headline: "Manage savings, MoMo receipts, and loan terms independently. Never share your PIN.",
     slide2Copy:
-      "Built for screen-reader navigation with spoken GHS confirmations, high-contrast text, and limited-rights Trusted Assistant access that protects your financial control.",
-    slide3Eyebrow: "Deaf & Ghanaian Sign Language (GSL), SMS Verification",
+      "Built for screen readers with spoken GHS confirmations, high contrast text, and limited Trusted Assistant permissions that protect your financial control.",
+    slide3Eyebrow: "Deaf and Ghanaian Sign Language (GSL), SMS Verification",
     slide3Headline: "Transparent financial access with SMS verification and captioned GSL loan terms.",
     slide3Copy:
-      "Every OTP, transaction receipt, and bank decision arrives visually and by SMS. Partner banks assess business performance only and never see disability data.",
+      "Every OTP, transaction receipt, and bank decision arrives on screen and by SMS. Partner banks review business performance only and never see disability data.",
 
     // Accessibility Drawer
     a11yDrawerTitle: "Accessibility & Language",

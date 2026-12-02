@@ -51,8 +51,8 @@ const HERO_SLIDES: HeroSlide[] = [
     eyebrowKey: "slide1Eyebrow",
     headlineKey: "slide1Headline",
     copyKey: "slide1Copy",
-    caption: "Ghana · Independent mobility & fair working capital",
-    credit: "Photo: Amuzujoe · CC BY-SA 4.0",
+    caption: "Ghana: Independent mobility and fair working capital",
+    credit: "Photo: Amuzujoe (CC BY-SA 4.0)",
   },
   {
     src: "/slides/slide-vision.jpg",
@@ -61,8 +61,8 @@ const HERO_SLIDES: HeroSlide[] = [
     eyebrowKey: "slide2Eyebrow",
     headlineKey: "slide2Headline",
     copyKey: "slide2Copy",
-    caption: "Ghana · Independent navigation & spoken financial control",
-    credit: "Photo: Amuzujoe · CC BY-SA 4.0",
+    caption: "Ghana: Independent navigation and spoken financial control",
+    credit: "Photo: Amuzujoe (CC BY-SA 4.0)",
   },
   {
     src: "/slides/slide-gsl.jpg",
@@ -71,8 +71,8 @@ const HERO_SLIDES: HeroSlide[] = [
     eyebrowKey: "slide3Eyebrow",
     headlineKey: "slide3Headline",
     copyKey: "slide3Copy",
-    caption: "Winneba, Ghana · Ghanaian Sign Language accessibility",
-    credit: "Photo: Uprising Man · CC BY-SA 4.0",
+    caption: "Winneba, Ghana: Ghanaian Sign Language accessibility",
+    credit: "Photo: Uprising Man (CC BY-SA 4.0)",
   },
 ];
 
@@ -84,12 +84,12 @@ function getInitials(name: string): string {
 }
 
 function getRoleSummary(p: Persona): string {
-  if (p.role === "admin") return "Carevia Admin · Governance, KYC & Appeals";
-  if (p.role === "lender") return "Bonzali Rural Bank · Underwriting Portal";
-  if (p.role === "dacf_officer") return "Tamale DACF · Grant & Impact Portal";
-  if (p.accessibility.audio_guide) return `${p.district} · ${p.business_type} · Audio Mode`;
-  if (p.accessibility.sign_language_mode) return `${p.district} · ${p.business_type} · GSL Mode`;
-  return `${p.district} · ${p.business_type}`;
+  if (p.role === "admin") return "Carevia Admin, Governance & KYC";
+  if (p.role === "lender") return "Bonzali Rural Bank Underwriting";
+  if (p.role === "dacf_officer") return "Tamale DACF Grant Portal";
+  if (p.accessibility.audio_guide) return `${p.district}, ${p.business_type} (Audio Mode)`;
+  if (p.accessibility.sign_language_mode) return `${p.district}, ${p.business_type} (GSL Mode)`;
+  return `${p.district}, ${p.business_type}`;
 }
 
 export function LoginScreen({
@@ -424,7 +424,7 @@ export function LoginScreen({
               <span className="auth-metric-label">{t("metricDisabilityWeight")}</span>
             </div>
             <div>
-              <span className="auth-metric-val">3-Layer</span>
+              <span className="auth-metric-val">5 Factors</span>
               <span className="auth-metric-label">{t("metricThreeLayer")}</span>
             </div>
             <div>

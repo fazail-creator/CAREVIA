@@ -154,13 +154,12 @@ export function AdminComplaintsView({
                   </div>
                 </div>
                 <span
-                  className={`tag ${
-                    c.status === "resolved"
-                      ? "tag-green"
-                      : c.status === "escalated"
-                        ? "tag-red"
-                        : "tag-gold"
-                  }`}
+                  className={`tag ${c.status === "resolved"
+                    ? "tag-green"
+                    : c.status === "escalated"
+                      ? "tag-red"
+                      : "tag-gold"
+                    }`}
                 >
                   {c.status.toUpperCase()}
                 </span>

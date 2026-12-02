@@ -1,5 +1,5 @@
 /* Carevia Progressive Web App Service Worker (Chrome Installable + Offline Shell) */
-const CACHE_NAME = "carevia-shell-v1";
+const CACHE_NAME = "carevia-shell-v2";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",

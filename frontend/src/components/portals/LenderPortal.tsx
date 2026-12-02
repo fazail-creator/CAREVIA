@@ -148,13 +148,12 @@ export function LenderPortal({ lenderUser }: LenderPortalProps) {
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <h3 className="panel-title">{app.applicant_name}</h3>
                       <span
-                        className={`tag ${
-                          app.status === "approved" || app.status === "repaid"
-                            ? "tag-green"
-                            : app.status === "declined"
-                              ? "tag-red"
-                              : "tag-gold"
-                        }`}
+                        className={`tag ${app.status === "approved" || app.status === "repaid"
+                          ? "tag-green"
+                          : app.status === "declined"
+                            ? "tag-red"
+                            : "tag-gold"
+                          }`}
                       >
                         {app.status.toUpperCase()}
                       </span>
