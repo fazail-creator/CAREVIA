@@ -1,0 +1,23 @@
+# Python / Backend
+backend/.venv/
+backend/carevia.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Vercel & Environment
+.vercel/
+.env
+.env.local
+.env.*.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
