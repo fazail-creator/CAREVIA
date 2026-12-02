@@ -290,10 +290,10 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Carevia API — Fair Financial Track Record & Access Platform",
+    title="Carevia API: Fair Financial Track Record and Access Platform",
     description=(
         "Accessible, MoMo-linked financial track-record API for entrepreneurs with disabilities in Northern Ghana. "
-        "Designed for both the Smartphone PWA and external USSD channels, with a strict Blind-to-Disability Lender Firewall."
+        "Supports both the web app and external USSD channels with private lender underwriting."
     ),
     version="1.0.0",
     lifespan=lifespan,
@@ -1259,7 +1259,7 @@ def enroll_micro_insurance(payload: InsuranceEnrollRequest, db: Session = Depend
 
 
 # ---------------------------------------------------------------------------
-# 5. BLIND-TO-DISABILITY LENDER PORTAL (LP-01 to LP-06 — BIAS FIREWALL)
+# 5. PRIVATE LENDER PORTAL (DISABILITY DATA REDACTED)
 # ---------------------------------------------------------------------------
 
 @app.get("/api/lender/applications", response_model=list[LenderBlindApplicantView])
@@ -1559,10 +1559,10 @@ def get_fairness_and_impact_metrics(db: Session = Depends(get_db)):
             "pricing_parity_gap_pct": 0.0,
         },
         "fairness_checks": [
-            {"rule": "FC-01: Disability excluded from scoring & pricing", "status": "VERIFIED (0% weight)"},
-            {"rule": "LP-01: Lender API strips disability fields at serializer", "status": "ENFORCED"},
-            {"rule": "LP-02: Mandatory reason code on every loan decision", "status": "ENFORCED"},
-            {"rule": "FC-07: Disability access costs protected from cash-flow penalty", "status": "ACTIVE"},
+            {"rule": "Disability excluded from credit scoring and pricing", "status": "VERIFIED (0% weight)"},
+            {"rule": "Lender API removes disability fields on the server", "status": "ENFORCED"},
+            {"rule": "Mandatory written reason code on every loan decision", "status": "ENFORCED"},
+            {"rule": "Disability access costs protected from cash-flow penalties", "status": "ACTIVE"},
         ],
         "audit_logs": [
             {
@@ -1919,10 +1919,10 @@ def get_admin_overview(
             "pricing_parity_gap_pct": 0.0,
         },
         "fairness_checks": [
-            {"rule": "FC-01: Disability excluded from scoring & pricing", "status": "VERIFIED (0% weight)"},
-            {"rule": "LP-01: Lender API strips disability fields at serializer", "status": "ENFORCED"},
-            {"rule": "LP-02: Mandatory reason code on every loan decision", "status": "ENFORCED"},
-            {"rule": "FC-07: Disability access costs protected from cash-flow penalty", "status": "ACTIVE"},
+            {"rule": "Disability excluded from credit scoring and pricing", "status": "VERIFIED (0% weight)"},
+            {"rule": "Lender API removes disability fields on the server", "status": "ENFORCED"},
+            {"rule": "Mandatory written reason code on every loan decision", "status": "ENFORCED"},
+            {"rule": "Disability access costs protected from cash-flow penalties", "status": "ACTIVE"},
         ],
         "individual_progress": individual_progress,
         "users": user_directory,

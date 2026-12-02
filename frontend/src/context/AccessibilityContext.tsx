@@ -173,7 +173,7 @@ function getElementAnnouncement(target: HTMLElement): string | null {
     if (interactive instanceof HTMLLabelElement && interactive.querySelector("input[type='checkbox']")) {
       const cb = interactive.querySelector("input[type='checkbox']") as HTMLInputElement;
       const title = interactive.querySelector("strong")?.textContent?.trim() || interactive.textContent?.trim() || "";
-      // On label click, checkbox flips immediately after — report upcoming state
+      // On label click, checkbox flips immediately after, so report upcoming state
       return `${title}, ${!cb.checked ? "checked" : "unchecked"}`;
     }
 

@@ -40,49 +40,49 @@ const CHAPTERS: ExplainerChapter[] = [
     pageArea: "Hero & Platform Overview",
     gslSource: "Welcome Carevia Fair Trust Passport Northern Ghana Savings Credit Insurance",
     captionEn:
-      "Welcome to Carevia — Northern Ghana's Verified Financial Passport. Turn everyday Mobile Money and savings activity into fair access to savings, working-capital credit, and micro-insurance.",
+      "Welcome to Carevia, Northern Ghana's Verified Financial Passport. Turn everyday Mobile Money and savings activity into fair access to savings, working-capital credit, and micro-insurance.",
     captionDag:
-      "Desba n-ti Carevia — Northern Ghana liɣiri yɛlimaŋli gbaŋ. A MoMo mini liɣiri gbibu yɛn yooi adalichi paŋbu ni gubu soya.",
-    highlights: ["Verified Financial Passport", "Savings · Credit · Micro-Insurance", "English & Dagbani"],
+      "Desba n-ti Carevia, Northern Ghana liɣiri yɛlimaŋli gbaŋ. A MoMo mini liɣiri gbibu yɛn yooi adalichi paŋbu ni gubu soya.",
+    highlights: ["Verified Financial Passport", "Savings, Credit and Micro-Insurance", "English & Dagbani"],
   },
   {
     id: "signin",
     startSec: 11,
     endSec: 22,
     title: "2. Sign In or Create Account",
-    pageArea: "Left Panel · Sign-In & SMS OTP",
+    pageArea: "Sign-In & SMS OTP",
     gslSource: "Sign Account Phone PIN SMS Text Zero Voice Help Welcome",
     captionEn:
-      "Enter your phone number and 4-digit Carevia PIN to sign in — or tap 'Create accessible account'. Verification is 100% SMS and visual; Carevia NEVER requires voice-call verification.",
+      "Enter your phone number and 4-digit Carevia PIN to sign in, or tap 'Create accessible account'. Verification is 100% SMS and visual. Carevia never requires voice-call verification.",
     captionDag:
-      "Sabimi a telefɔŋ namba ni a Carevia PIN, bee yooi akaunti palli. SMS koodu ko ka ti tiri — boligu ka ni.",
-    highlights: ["Phone + 4-Digit Carevia PIN", "SMS-Only OTP (Zero Voice Calls)", "Quick Demo Accounts"],
+      "Sabimi a telefɔŋ namba ni a Carevia PIN, bee yooi akaunti palli. SMS koodu ko ka ti tiri, boligu ka ni.",
+    highlights: ["Phone + 4-Digit Carevia PIN", "SMS-Only OTP (No Voice Calls)", "Quick Account Access"],
   },
   {
     id: "trackrecord",
     startSec: 22,
     endSec: 33,
-    title: "3. Your 3-Layer Trust Score",
-    pageArea: "Metrics Strip · Linked MoMo & Susu",
+    title: "3. Your Trust Score",
+    pageArea: "Linked MoMo & Susu",
     gslSource: "Mobile Money Wallet Savings Susu Group Records Sale Trust Score",
     captionEn:
-      "Link your MTN MoMo, Telecel Cash, or AT Money wallet with read-only consent (we never ask for your MoMo PIN). Verified MoMo inflows, Digital Susu, and 2-tap daily records build your 0–100 score live.",
+      "Link your MTN MoMo, Telecel Cash, or AT Money wallet with read-only consent (we never ask for your MoMo PIN). Verified MoMo inflows, Digital Susu, and daily records build your 0 to 100 score.",
     captionDag:
       "Lɔmi a MTN MoMo, Telecel Cash bee AT Money (ti bi bɔri a MoMo PIN). MoMo liɣiri, Susu ni kɔhibu sabbu kpaŋsiri a yɛlimaŋli kalinli.",
-    highlights: ["MTN MoMo · Telecel · AT Money", "Digital Susu Social Proof", "2-Tap Daily Sales Log"],
+    highlights: ["MTN MoMo, Telecel and AT Money", "Digital Susu Records", "Daily Sales Log"],
   },
   {
     id: "privacy",
     startSec: 33,
     endSec: 44,
     title: "4. 0% Disability Bias & Privacy",
-    pageArea: "Privacy Guarantee · Blind-to-Disability API",
+    pageArea: "Privacy Guarantee",
     gslSource: "Disability Private Lock Fair Equal Zero Bank Approve SMS",
     captionEn:
-      "Your optional disability profile stays locked private with 0% scoring weight. Our Blind-to-Disability Bias Firewall strips all disability data before partner banks review your application.",
+      "Your optional disability profile stays locked private with 0% scoring weight. Carevia removes all disability data before partner banks review your application.",
     captionDag:
       "A barina lahabali nyɛla a ashili (0% kalinli). Banki nim ku nya a barina lahabali saha shɛli bɛ ni lihiri a paŋbu gbaŋ.",
-    highlights: ["0% Disability Score Weight", "Bias Firewall Strips Bank Data", "Mandatory Written Reason Codes"],
+    highlights: ["0% Disability Score Weight", "Private Bank Underwriting", "Mandatory Written Reason Codes"],
   },
 ];
 

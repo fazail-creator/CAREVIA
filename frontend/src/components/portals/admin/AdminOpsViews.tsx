@@ -20,11 +20,11 @@ import type {
 } from "../../../types/carevia";
 
 const SCORECARD_ROWS = [
-  { factor: "Savings Consistency (Verified MoMo)", weight: 35, layer: "Hard Proof" },
-  { factor: "MoMo Inflow Stability", weight: 25, layer: "Hard Proof" },
-  { factor: "Group / Digital Susu Record", weight: 20, layer: "Social Proof" },
-  { factor: "Daily Bookkeeping Consistency", weight: 10, layer: "Behavioural Proof" },
-  { factor: "Repayment History", weight: 10, layer: "Credit Proof" },
+  { factor: "Savings Consistency (Verified MoMo)", weight: 35, layer: "Verified Savings" },
+  { factor: "MoMo Inflow Stability", weight: 25, layer: "Wallet Activity" },
+  { factor: "Group / Digital Susu Record", weight: 20, layer: "Group Savings" },
+  { factor: "Daily Bookkeeping Consistency", weight: 10, layer: "Daily Records" },
+  { factor: "Repayment History", weight: 10, layer: "Repayment Record" },
 ];
 
 const PARTNER_TYPE_LABELS: Record<PartnerItem["partner_type"], string> = {
@@ -353,7 +353,7 @@ export function AdminPartnersView({
         <div className="panel-header">
           <div>
             <h2 className="panel-title">
-              <Building2 size={16} aria-hidden="true" /> Approved Ecosystem Partners ({partners.length})
+              <Building2 size={16} aria-hidden="true" /> Approved Partners ({partners.length})
             </h2>
             <p className="panel-sub">
               Manage licensed lenders, Mobile Money providers, DACF committees, OPDs, and micro-insurance underwriters.
@@ -555,7 +555,7 @@ export function AdminLoansView({ loans }: { loans: AdminLoanRow[] }) {
                 </span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, fontSize: "0.78rem", color: "var(--ink-500)" }}>
-                <span>Applied: {l.created_at?.slice(0, 10) || "—"}</span>
+                <span>Applied: {l.created_at?.slice(0, 10) || "N/A"}</span>
                 <span>Decided: {l.decided_at?.slice(0, 10) || "Pending"}</span>
                 <span className="tabular">
                   Repaid: GHS {l.amount_repaid.toFixed(2)} / GHS {l.total_repayable.toFixed(2)}

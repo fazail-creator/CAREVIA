@@ -31,8 +31,8 @@ const GSL_TERMS_STEPS = [
   },
   {
     step: "3. SMS & Visual Verification Only",
-    caption: "Every approval, disbursement reference, and reminder arrives by SMS — never voice-call only.",
-    signCue: "GSL: [SMS TEXT] → [CHECK] → [NO VOICE CALL]",
+    caption: "Every approval, disbursement reference, and reminder arrives by SMS, never by voice call only.",
+    signCue: "GSL: [SMS TEXT] -> [CHECK] -> [NO VOICE CALL]",
   },
   {
     step: "4. Blind-to-Disability Underwriting",
@@ -105,7 +105,7 @@ export function CreditCoverTab({ dashboard, onRefresh }: CreditCoverTabProps) {
 
   const startRecording = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      announce("Microphone unavailable", "Use the Sample Voice Pitch button below for demo playback.", "warning");
+      announce("Microphone unavailable", "Use the Attach Sample button below instead.", "warning");
       return;
     }
     try {
@@ -120,12 +120,12 @@ export function CreditCoverTab({ dashboard, onRefresh }: CreditCoverTabProps) {
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         setVoiceLocalUrl(URL.createObjectURL(blob));
         try {
-          const uploaded = await api.uploadVoiceNote(blob, `pitch-${user.id}.webm`);
+          const uploaded = await api.uploadVoiceNote(blob, `voice-${user.id}.webm`);
           setVoiceNotePath(uploaded.voice_note_path);
           if (!voiceTranscript.trim()) {
-            setVoiceTranscript(`Voice pitch by ${user.full_name}: Requesting GHS ${amount} for ${purpose}.`);
+            setVoiceTranscript(`Voice note by ${user.full_name}: Requesting GHS ${amount} for ${purpose}.`);
           }
-          announce("Voice Pitch Uploaded", "Audio attachment ready for underwriting review.", "success");
+          announce("Voice Note Uploaded", "Audio attachment ready for bank review.", "success");
         } catch (err) {
           announce("Upload error", err instanceof Error ? err.message : "Could not upload audio.", "warning");
         }
@@ -134,7 +134,7 @@ export function CreditCoverTab({ dashboard, onRefresh }: CreditCoverTabProps) {
       recorder.start();
       setIsRecording(true);
     } catch {
-      announce("Microphone blocked", "Permission denied. You can attach a sample voice pitch instead.", "warning");
+      announce("Microphone blocked", "Permission denied. You can attach a sample voice note instead.", "warning");
     }
   };
 
@@ -147,9 +147,9 @@ export function CreditCoverTab({ dashboard, onRefresh }: CreditCoverTabProps) {
 
   const attachDemoVoicePitch = () => {
     setVoiceTranscript(
-      `[Voice Pitch — ${user.full_name}]: "My ${user.business_name || "business"} has steady weekly MoMo inflows and an on-time Susu record. This GHS ${amount} working capital funds bulk stock ahead of peak market demand under a ${pattern} repayment schedule."`
+      `Voice Note (${user.full_name}): "My ${user.business_name || "business"} has steady weekly MoMo inflows and an on-time Susu record. This GHS ${amount} working capital funds bulk stock ahead of peak market demand under a ${pattern} repayment schedule."`
     );
-    announce("Voice Pitch Attached", "Transcribed pitch attached for Bonzali Rural Bank review.", "success");
+    announce("Voice Note Attached", "Written summary attached for Bonzali Rural Bank review.", "success");
   };
 
   const speakLoanTerms = () => {

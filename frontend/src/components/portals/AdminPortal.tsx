@@ -242,7 +242,7 @@ export function AdminPortal({ adminUser, activeSection, onNavigateSection, onPer
     return (
       <div className="panel">
         <p className="panel-sub" style={{ marginBottom: 12 }}>
-          Unable to load Super Admin telemetry. Verify active Super Admin authorization and retry.
+          Unable to load Super Admin data. Verify your admin access and retry.
         </p>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => void loadData()}>
           Retry
@@ -256,24 +256,24 @@ export function AdminPortal({ adminUser, activeSection, onNavigateSection, onPer
 
   return (
     <div className="section-stack">
-      {/* Institutional Command Banner */}
-      <section className="panel panel-dark" aria-label="Carevia Super Admin Governance">
+      {/* Admin Header Banner */}
+      <section className="panel panel-dark" aria-label="Carevia Super Admin">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
           <div>
             <span className="label-overline">
-              <ShieldCheck size={12} aria-hidden="true" /> Super Admin · Role-Based Oversight &amp; Fairness Governance
+              <ShieldCheck size={12} aria-hidden="true" /> Super Admin
             </span>
             <h2 className="panel-title" style={{ fontSize: "1.18rem", marginTop: 6 }}>
-              Carevia Ecosystem Command Center
+              Carevia Administration
             </h2>
             <p className="panel-sub" style={{ maxWidth: 720 }}>
-              Non-custodial platform oversight across users, licensed lenders, partner-held savings,
-              DACF disability-fund grants, complaints, fairness compliance, and tamper-evident audit logs.
+              Oversight of users, licensed lenders, partner-held savings, DACF grants,
+              support complaints, fairness metrics, and audit logs.
             </p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="tag" style={{ background: "rgba(16,185,129,0.16)", color: "#6ee7b7", borderColor: "rgba(16,185,129,0.35)" }}>
-              RBAC Verified · {data.authenticated_admin.full_name}
+              Signed in: {data.authenticated_admin.full_name}
             </span>
             <button
               type="button"
@@ -290,12 +290,12 @@ export function AdminPortal({ adminUser, activeSection, onNavigateSection, onPer
       {/* SECTION 1: DASHBOARD OVERVIEW (9 Summary Cards + 3 Individual Progress Charts) */}
       {activeSection === "dashboard" && (
         <>
-          <section className="grid-3" aria-label="Core Ecosystem Summary Metrics">
+          <section className="grid-3" aria-label="Summary Metrics">
             <div className="metric-card">
               <span className="label-overline">Total Registered Users</span>
               <span className="metric-card-val tabular">{kpis.total_users}</span>
               <span className="metric-card-note">
-                {kpis.entrepreneurs} Entrepreneurs · {kpis.partner_lenders} Bank · {kpis.dacf_officers} DACF
+                {kpis.entrepreneurs} Entrepreneurs, {kpis.partner_lenders} Bank, {kpis.dacf_officers} DACF
               </span>
             </div>
 
@@ -303,7 +303,7 @@ export function AdminPortal({ adminUser, activeSection, onNavigateSection, onPer
               <span className="label-overline">Active Users</span>
               <span className="metric-card-val tabular">{kpis.active_users}</span>
               <span className="metric-card-note">
-                {kpis.active_partners} active ecosystem partners
+                {kpis.active_partners} active partners
               </span>
             </div>
 

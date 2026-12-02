@@ -168,8 +168,8 @@ export function AdminComplaintsView({
 
               <p style={{ margin: "10px 0 8px", fontSize: "0.88rem" }}>{c.message}</p>
               <p className="panel-sub" style={{ marginBottom: 10 }}>
-                Submitted: {c.created_at?.slice(0, 10) || "—"} · Assigned: <strong>{c.assigned_officer}</strong>
-                {c.deadline_at ? ` · SLA Deadline: ${c.deadline_at.slice(0, 10)}` : ""}
+                Submitted: {c.created_at?.slice(0, 10) || "N/A"} | Assigned: <strong>{c.assigned_officer}</strong>
+                {c.deadline_at ? ` | SLA Deadline: ${c.deadline_at.slice(0, 10)}` : ""}
               </p>
 
               {c.resolution_note && (

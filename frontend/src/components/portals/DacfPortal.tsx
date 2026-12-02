@@ -147,7 +147,7 @@ export function DacfPortal({ officerUser, entrepreneurs }: DacfPortalProps) {
                   </div>
 
                   <div style={{ fontSize: "0.84rem" }}>
-                    {g.grant_item_or_purpose} —{" "}
+                    {g.grant_item_or_purpose}:{" "}
                     <strong className="tabular">GHS {g.grant_value_ghs.toLocaleString()}</strong>
                   </div>
 

@@ -303,7 +303,7 @@ export function LenderPortal({ lenderUser }: LenderPortalProps) {
                         {app.status.toUpperCase()} ({app.reason_code})
                       </strong>{" "}
                       by {app.reviewed_by}
-                      {app.disbursed_momo_ref ? ` · ${app.disbursed_momo_ref}` : ""} — {app.lender_comment}
+                      {app.disbursed_momo_ref ? ` (${app.disbursed_momo_ref})` : ""}: {app.lender_comment}
                     </span>
                   </div>
                 )}

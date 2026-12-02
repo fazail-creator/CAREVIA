@@ -26,7 +26,7 @@ def compute_fair_trust_score(db: Session, user_id: int) -> dict:
     Computes the transparent 0-100 Carevia Trust & Readiness Score.
     Notice: This function intentionally DOES NOT even query `User.disability_type`.
     """
-    # 1. SAVINGS CONSISTENCY (Max 35 pts) — Hard Proof (Verified MoMo Savings)
+    # 1. SAVINGS CONSISTENCY (Max 35 pts): Verified MoMo Savings
     goals = db.query(SavingsGoal).filter(SavingsGoal.user_id == user_id).all()
     savings_deposits = (
         db.query(WalletTransaction)
@@ -44,7 +44,7 @@ def compute_fair_trust_score(db: Session, user_id: int) -> dict:
     # Reward consistency (deposit count + streak) more heavily than raw wealth
     savings_pts = min(35, int(deposit_count * 4.5 + max_streak * 2.5 + min(total_saved / 250.0, 8)))
 
-    # 2. MOMO INFLOW STABILITY (Max 25 pts) — Hard Proof (Linked MoMo Wallet)
+    # 2. MOMO INFLOW STABILITY (Max 25 pts): Linked MoMo Wallet
     momo_inflows = (
         db.query(WalletTransaction)
         .filter(
@@ -58,7 +58,7 @@ def compute_fair_trust_score(db: Session, user_id: int) -> dict:
     momo_inflow_total = sum(tx.amount for tx in momo_inflows)
     momo_pts = min(25, int(momo_inflow_count * 3.5 + min(momo_inflow_total / 400.0, 7)))
 
-    # 3. GROUP / SUSU SAVINGS RECORD (Max 20 pts) — Social Proof
+    # 3. GROUP / SUSU SAVINGS RECORD (Max 20 pts): Group Savings
     susu_records = (
         db.query(SusuContribution)
         .filter(SusuContribution.user_id == user_id)
@@ -68,7 +68,7 @@ def compute_fair_trust_score(db: Session, user_id: int) -> dict:
     endorsed = any(c.leader_endorsed for c in susu_records)
     group_pts = min(20, on_time_susu * 3 + (5 if endorsed else 0))
 
-    # 4. BOOKKEEPING CONSISTENCY (Max 10 pts) — Behavioural Proof
+    # 4. BOOKKEEPING CONSISTENCY (Max 10 pts): Daily Records
     book_entries = (
         db.query(BookkeepingEntry)
         .filter(BookkeepingEntry.user_id == user_id)
@@ -90,7 +90,7 @@ def compute_fair_trust_score(db: Session, user_id: int) -> dict:
         if e.entry_type == "expense" and e.is_disability_access_cost
     )
 
-    # 5. REPAYMENT HISTORY (Max 10 pts) — Proven Credit Reliability
+    # 5. REPAYMENT HISTORY (Max 10 pts): Repayment Record
     loans = db.query(LoanApplication).filter(LoanApplication.user_id == user_id).all()
     repaid_loans = sum(1 for l in loans if l.status == "repaid")
     partial_repayments = sum(1 for l in loans if l.amount_repaid > 0)
@@ -183,7 +183,7 @@ def compute_fair_trust_score(db: Session, user_id: int) -> dict:
     if group_pts < 16:
         tips.append("Contribute on time to your Digital Susu group to strengthen social proof (+3 points).")
     if bookkeeping_pts < 10:
-        tips.append("Log daily sales or expenses with 2 taps — each record adds +2 points.")
+        tips.append("Log daily sales or expenses regularly. Each record adds +2 points.")
     if not tips:
         tips.append("Strong track record! Maintain weekly MoMo savings to keep your Growth Partner tier.")
 

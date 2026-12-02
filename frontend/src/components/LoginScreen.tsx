@@ -135,7 +135,7 @@ export function LoginScreen({
     const cleaned = phone.trim().replace(/\s+/g, "");
     const cleanedPin = pin.trim();
     if (cleanedPin.length < 4) {
-      setFormError("Enter your 4-digit Carevia PIN (default demo PIN is 1234).");
+      setFormError("Enter your 4-digit Carevia PIN.");
       return;
     }
     setSubmitting(true);
@@ -199,7 +199,7 @@ export function LoginScreen({
                   "audio_guide",
                   !settings.audio_guide,
                   !settings.audio_guide
-                    ? "Voice Guide turned on. Welcome to Carevia. Every click, form field, and demo account will be spoken aloud."
+                    ? "Voice Guide turned on. Welcome to Carevia. Every click, form field, and account option will be spoken aloud."
                     : "Voice Guide turned off."
                 )
               }

@@ -53,17 +53,17 @@ const ADMIN_NAV_ITEMS: {
   sub: string;
   icon: typeof LayoutDashboard;
 }[] = [
-  { id: "dashboard", label: "Dashboard", sub: "Ecosystem Summary Metrics & Individual Progress Charts", icon: LayoutDashboard },
-  { id: "users", label: "User Management", sub: "Registered Accounts, District/Status Filters, KYC & Roles", icon: Users },
-  { id: "partners", label: "Partner Management", sub: "Licensed Lenders, MoMo Providers, DACF Committees & OPDs", icon: Building2 },
-  { id: "loans", label: "Loans & Credit", sub: "Portfolio Oversight & 35/25/20/10/10 Explainable Scorecard", icon: CreditCard },
-  { id: "savings", label: "Savings", sub: "Partner-Held Individual Goals & Digital Susu / VSLA Pools", icon: PiggyBank },
-  { id: "dacf", label: "Disability Fund", sub: "DACF Grant Oversight & Credit Graduation Tracking", icon: Landmark },
-  { id: "complaints", label: "Complaints & Support", sub: "SLA Tracking, Escalation, Resolution & Accessible Alerts", icon: MessageSquareWarning },
-  { id: "impact", label: "Impact & Reports", sub: "Anonymised Inclusion Breakdowns & Fairness Monitoring", icon: PieChart },
-  { id: "content", label: "Content & Accessibility", sub: "EN/Dagbani Translations, GSL Videos & WCAG 2.2 AA/AAA", icon: BookOpen },
-  { id: "audit", label: "Audit Logs", sub: "Tamper-Evident Administrative & Consent Action Trail", icon: ClipboardList },
-  { id: "settings", label: "Settings", sub: "Locked Ethical, Non-Discrimination & RBAC Guardrails", icon: Settings },
+  { id: "dashboard", label: "Dashboard", sub: "Summary Metrics and Individual Progress Charts", icon: LayoutDashboard },
+  { id: "users", label: "User Management", sub: "Registered Accounts, District and Status Filters, KYC and Roles", icon: Users },
+  { id: "partners", label: "Partner Management", sub: "Licensed Lenders, MoMo Providers, DACF Committees and OPDs", icon: Building2 },
+  { id: "loans", label: "Loans & Credit", sub: "Loan Portfolio Oversight and 35/25/20/10/10 Scorecard", icon: CreditCard },
+  { id: "savings", label: "Savings", sub: "Partner-Held Individual Goals and Digital Susu Groups", icon: PiggyBank },
+  { id: "dacf", label: "Disability Fund", sub: "DACF Grant Oversight and Credit Graduation Tracking", icon: Landmark },
+  { id: "complaints", label: "Complaints & Support", sub: "SLA Tracking, Escalation, Resolution and Accessible Alerts", icon: MessageSquareWarning },
+  { id: "impact", label: "Impact & Reports", sub: "Anonymised Inclusion Breakdowns and Fairness Monitoring", icon: PieChart },
+  { id: "content", label: "Content & Accessibility", sub: "English and Dagbani Translations, GSL Videos and WCAG 2.2 AA", icon: BookOpen },
+  { id: "audit", label: "Audit Logs", sub: "Administrative and Consent Action Trail", icon: ClipboardList },
+  { id: "settings", label: "Settings", sub: "Non-Discrimination, Privacy and Role Access Policies", icon: Settings },
 ];
 
 function getInitials(name: string): string {
@@ -221,12 +221,12 @@ function CareviaShell() {
         if (same) await signInAs(same);
       }
       announce(
-        "Demo Environment Reset",
-        "All seeded personas, balances, and scores have been restored.",
+        "Sample Data Reset",
+        "All sample accounts, balances, and scores have been restored.",
         "success"
       );
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : "Could not reset demo");
+      setApiError(err instanceof Error ? err.message : "Could not reset sample data");
     } finally {
       setIsResetting(false);
       setShowAccountMenu(false);
@@ -236,7 +236,7 @@ function CareviaShell() {
   const buildScreenSummary = useCallback(
     (tab: EntrepreneurTab): string => {
       if (!isAuthenticated || !activePersona) {
-        return "Carevia sign in screen. Enter your phone number and 4 digit PIN, or select a demo account.";
+        return "Carevia sign in screen. Enter your phone number and 4 digit PIN, or select a quick account.";
       }
       if (activePersona.role === "admin") {
         return `${activePersona.full_name}, Carevia Platform Administration and Fairness Governance console.`;
@@ -494,7 +494,7 @@ function CareviaShell() {
                     {activePersona.role === "entrepreneur"
                       ? tabMeta[activeTab].sub
                       : activePersona.role === "admin"
-                        ? (ADMIN_NAV_ITEMS.find((i) => i.id === adminSection)?.sub ?? "Ecosystem Oversight")
+                        ? (ADMIN_NAV_ITEMS.find((i) => i.id === adminSection)?.sub ?? "Platform Administration")
                         : activePersona.role === "lender"
                           ? t("tabLenderSub")
                           : t("tabDacfSub")}

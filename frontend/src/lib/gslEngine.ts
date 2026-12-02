@@ -239,7 +239,7 @@ const GSL_LEXICON: Record<string, LexiconEntry> = {
   sms: {
     gloss: "SMS-TEXT",
     category: "action",
-    cue: "Thumbs type on palm then point up — SMS only, no voice call (GSL: TEXT MESSAGE)",
+    cue: "Thumbs type on palm then point up: SMS only, no voice call (GSL: TEXT MESSAGE)",
     pose: { lx: 98, ly: 144, rx: 136, ry: 136, leftShape: "open", rightShape: "thumb", motion: "tap", expression: "warm" },
   },
   sign: {

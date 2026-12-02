@@ -149,7 +149,7 @@ export function PrivacyTab({ dashboard, onRefresh }: PrivacyTabProps) {
             <label className="switch-row">
               <div>
                 <strong>Include Daily Bookkeeping Summary</strong>
-                <span>Shares net cash flow with FC-07 access costs protected.</span>
+                <span>Shares net cash flow with disability access costs protected.</span>
               </div>
               <input type="checkbox" checked={shareBooks} onChange={(e) => setShareBooks(e.target.checked)} />
             </label>
@@ -157,7 +157,7 @@ export function PrivacyTab({ dashboard, onRefresh }: PrivacyTabProps) {
             <label className="switch-row">
               <div>
                 <strong>Share Communication Accommodation Only</strong>
-                <span>Shares preferred channel (e.g. SMS only) — never diagnosis.</span>
+                <span>Shares preferred channel (such as SMS only), never diagnosis.</span>
               </div>
               <input type="checkbox" checked={shareAccom} onChange={(e) => setShareAccom(e.target.checked)} />
             </label>
@@ -168,7 +168,7 @@ export function PrivacyTab({ dashboard, onRefresh }: PrivacyTabProps) {
             <input
               id="pv-accom"
               type="text"
-              placeholder="e.g. SMS only — no voice calls"
+              placeholder="e.g. SMS only, no voice calls"
               value={preferredAccom}
               onChange={(e) => setPreferredAccom(e.target.value)}
             />
@@ -225,9 +225,9 @@ export function PrivacyTab({ dashboard, onRefresh }: PrivacyTabProps) {
                   value={asstPerm}
                   onChange={(e) => setAsstPerm(e.target.value as "none" | "view_only" | "prepare_only")}
                 >
-                  <option value="none">None — Independent Only</option>
-                  <option value="view_only">View Only — Read balances, zero actions</option>
-                  <option value="prepare_only">Prepare Only — Draft entries, you confirm with PIN</option>
+                  <option value="none">None (Independent Only)</option>
+                  <option value="view_only">View Only (Read balances, no actions)</option>
+                  <option value="prepare_only">Prepare Only (Draft entries, you confirm with PIN)</option>
                 </select>
               </div>
 
